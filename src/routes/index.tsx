@@ -42,57 +42,56 @@ const CANDLES = [
 
 function MarketScreen({ onTrade }: { onTrade: () => void }) {
   return (
-    <div className="flex flex-1 flex-col px-6 pt-12 pb-8">
+    <div className="flex flex-1 flex-col px-5 pt-10 pb-6">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <TetherGoldIcon className="size-9" />
-          <span className="text-2xl font-bold text-gold">Gold Trade</span>
+        <div className="flex items-center gap-2.5">
+          <TetherGoldIcon className="size-8" />
+          <span className="fs-21 font-bold text-gold">Gold Trade</span>
         </div>
-        <RefreshCw className="size-6 text-muted-foreground" aria-hidden="true" />
+        <RefreshCw className="size-5.5 text-muted-foreground" aria-hidden="true" />
       </div>
 
-      <div className="mt-10 flex items-center justify-between">
-        <h1 className="text-xl font-medium text-muted-foreground">Trade</h1>
-        <span className="text-base text-muted-foreground">XAUT / USDT</span>
+      <div className="mt-8 flex items-center justify-between">
+        <h1 className="fs-18 font-medium text-muted-foreground">Trade</h1>
+        <span className="fs-14 text-muted-foreground">XAUT / USDT</span>
       </div>
 
-      <div className="mt-5 flex items-center justify-between">
+      <div className="mt-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <TetherGoldIcon className="size-11" />
+          <TetherGoldIcon className="size-10" />
           <div>
-            <p className="text-lg font-medium">{TRADE.name}</p>
-            <p className="text-sm text-muted-foreground">{TRADE.symbol}</p>
+            <p className="fs-16 font-medium">{TRADE.name}</p>
+            <p className="fs-13 text-muted-foreground">{TRADE.symbol}</p>
           </div>
         </div>
         <div className="text-right">
-          <p className="text-xl font-medium tabular-nums">{ENTRY_QUOTE.price}</p>
-          <p className="text-sm font-medium text-success">▲ {ENTRY_QUOTE.change}</p>
+          <p className="fs-18 font-medium tabular-nums">{ENTRY_QUOTE.price}</p>
+          <p className="fs-13 font-medium text-success">▲ {ENTRY_QUOTE.change}</p>
         </div>
       </div>
 
       <button
         type="button"
         onClick={onTrade}
-        className="mt-6 w-fit rounded-full border border-gold px-6 py-2 text-base font-medium text-gold transition-colors hover:bg-gold/10"
+        className="fs-15 mt-5 w-fit rounded-full border border-gold px-5 py-2 font-medium text-gold transition-colors hover:bg-gold/10"
       >
         Trade now
       </button>
 
-      <div className="mt-8 flex h-40 items-end gap-3" aria-hidden="true">
-        {CANDLES.map(([height, offset, up], i) => (
-          <div key={i} className="flex flex-1 flex-col items-center justify-end">
-            <div
-              className={up ? "w-full rounded-sm bg-success" : "w-full rounded-sm bg-destructive"}
-              style={{ height: `${height}px`, marginBottom: `${offset}px` }}
-            />
-          </div>
+      <div className="mt-6 flex h-32 items-end gap-2.5" aria-hidden="true">
+        {CANDLES.map(([height, offset, up]) => (
+          <div
+            key={`${height}-${offset}`}
+            className={up ? "flex-1 rounded-sm bg-success" : "flex-1 rounded-sm bg-destructive"}
+            style={{ height: `${height}%`, marginBottom: `${offset / 4}%` }}
+          />
         ))}
       </div>
     </div>
   );
 }
 
-function Index() {
+function ConfirmTradeScreen() {
   const [open, setOpen] = useState(true);
   const navigate = useNavigate();
 
@@ -110,12 +109,12 @@ function Index() {
   };
 
   return (
-    <PhoneScreen>
+    <>
       <div
         inert={open}
         className={
           open
-            ? "flex flex-1 flex-col opacity-45 blur-[7px] transition-all duration-300"
+            ? "flex flex-1 flex-col opacity-45 blur-[6px] transition-all duration-300"
             : "flex flex-1 flex-col transition-all duration-300"
         }
       >
@@ -123,7 +122,7 @@ function Index() {
       </div>
 
       {open && (
-        <div className="absolute inset-0 flex flex-col justify-end">
+        <div className="absolute inset-0">
           <button
             type="button"
             aria-label="Close"
@@ -135,25 +134,25 @@ function Index() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="confirm-trade-title"
-            className="sheet-surface animate-sheet-up relative rounded-t-[2rem] px-5 pt-3 pb-9 sm:rounded-b-[2.5rem]"
+            className="sheet-surface animate-sheet-up absolute inset-x-2 bottom-2 rounded-[1.75rem] px-4 pt-2.5 pb-5"
           >
-            <div className="mx-auto h-1.5 w-24 rounded-full bg-foreground/35" />
-            <div className="relative mt-5 mb-6 flex items-center justify-center">
-              <h2 id="confirm-trade-title" className="text-[27px] font-bold tracking-tight">
+            <div className="mx-auto h-1 w-18 rounded-full bg-foreground/35" />
+            <div className="relative mt-4 mb-4 flex items-center justify-center">
+              <h2 id="confirm-trade-title" className="fs-23 font-bold tracking-tight">
                 Confirm Trade
               </h2>
               <button
                 type="button"
                 aria-label="Close confirm trade"
                 onClick={() => setOpen(false)}
-                className="absolute right-1 flex size-9 items-center justify-center transition-opacity hover:opacity-70"
+                className="absolute right-1 flex size-8 items-center justify-center transition-opacity hover:opacity-70"
               >
-                <X className="size-7" strokeWidth={2.25} />
+                <X className="size-6" strokeWidth={2.25} />
               </button>
             </div>
 
-            <div className="glass-panel rounded-2xl px-5 pt-5 pb-3">
-              <div className="pb-4">
+            <div className="glass-panel rounded-2xl px-4 pt-4 pb-2.5">
+              <div className="pb-3.5">
                 <AssetSummary price={ENTRY_QUOTE.price} change={ENTRY_QUOTE.change} />
               </div>
               <DetailRow icon={<Clock />} label="Duration" value={`${TRADE.durationSeconds} Seconds`} />
@@ -164,26 +163,26 @@ function Index() {
               />
               <DetailRow icon={<Coins />} label="Amount" value={formatMoney(TRADE.amount)} />
               <DetailRow icon={<Wallet />} label="Transaction Fee" value={formatMoney(TRADE.fee)} />
-              <div className="gold-outline -mx-3 mt-2 flex items-center justify-between rounded-2xl px-6 py-3.5">
-                <span className="text-[21px] font-medium">Expected Return</span>
-                <span className="text-[27px] font-bold text-success tabular-nums">
+              <div className="gold-outline -mx-2 mt-1.5 flex items-center justify-between rounded-xl px-4 py-2.5">
+                <span className="fs-17 font-medium">Expected Return</span>
+                <span className="fs-22 font-bold text-success tabular-nums">
                   {formatMoney(expectedReturn(TRADE.amount, TRADE.returnRate))}
                 </span>
               </div>
             </div>
 
-            <div className="mt-9 grid grid-cols-2 gap-4 px-1">
+            <div className="mt-6 grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="btn-ghost-panel h-[68px] rounded-2xl text-[25px] font-bold"
+                className="btn-ghost-panel fs-20 h-14 rounded-2xl font-bold"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={confirm}
-                className="btn-gold h-[68px] rounded-2xl text-[25px] font-bold"
+                className="btn-gold fs-20 h-14 rounded-2xl font-bold"
               >
                 Confirm
               </button>
@@ -191,6 +190,14 @@ function Index() {
           </section>
         </div>
       )}
+    </>
+  );
+}
+
+function Index() {
+  return (
+    <PhoneScreen>
+      <ConfirmTradeScreen />
     </PhoneScreen>
   );
 }

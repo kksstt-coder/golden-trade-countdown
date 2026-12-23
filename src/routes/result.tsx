@@ -28,19 +28,19 @@ function ResultPage() {
   return (
     <PhoneScreen>
       <ScreenHeader title="Trade Result" />
-      <main className="flex flex-1 flex-col px-5 pb-10">
-        <div className="glass-panel rounded-2xl px-6 py-6">
+      <main className="flex min-h-0 flex-1 flex-col px-5 pb-8">
+        <div className="glass-panel shrink-0 rounded-2xl px-5 py-5">
           <AssetSummary price={EXIT_QUOTE.price} change={EXIT_QUOTE.change} />
         </div>
 
-        <div className="result-card mt-12 flex flex-col items-center rounded-[1.75rem] px-6 pt-6 pb-7">
-          <TrendingUp className="size-16 text-success" strokeWidth={2.25} aria-hidden="true" />
-          <p className="text-glow-success mt-1 text-[62px] font-bold leading-none text-success tabular-nums">
+        <div className="result-card mt-8 flex shrink-0 flex-col items-center rounded-3xl px-5 pt-5 pb-6">
+          <TrendingUp className="size-13 text-success" strokeWidth={2.25} aria-hidden="true" />
+          <p className="fs-50 mt-1 leading-none font-bold text-success tabular-nums">
             +{formatMoney(profit(TRADE.amount, TRADE.returnRate, TRADE.fee))}
           </p>
         </div>
 
-        <div className="glass-panel mt-8 rounded-2xl px-5 py-1 [&>div:first-child]:border-t-0">
+        <div className="glass-panel mt-6 shrink-0 rounded-2xl px-4 py-1 [&>div:first-child]:border-t-0">
           <DetailRow icon={<Clock />} label="Duration" value={`${TRADE.durationSeconds} Seconds`} />
           <DetailRow icon={<Coins />} label="Amount" value={formatMoney(TRADE.amount)} />
           <DetailRow
@@ -55,12 +55,15 @@ function ResultPage() {
           />
         </div>
 
+        <div className="min-h-6 flex-1" />
+
         <Link
           to="/"
-          className="btn-gold mt-14 flex h-[76px] items-center justify-center rounded-2xl text-[26px] font-bold"
+          className="btn-gold fs-21 flex h-16 shrink-0 items-center justify-center rounded-2xl font-bold"
         >
           Back to Trade
         </Link>
+        <div className="max-h-10 flex-1" />
       </main>
     </PhoneScreen>
   );

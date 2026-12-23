@@ -36,72 +36,67 @@ export const Route = createFileRoute("/trade")({
   component: TradePage,
 });
 
+const RING_RADIUS = 46;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
 function CountdownRing({ remaining, total }: { remaining: number; total: number }) {
-  const pct = total > 0 ? (remaining / total) * 100 : 0;
-  const ring = `conic-gradient(from 0deg, var(--gold-bright) 0%, var(--gold) ${pct * 0.45}%, var(--gold-deep) ${pct * 0.8}%, oklch(0.7 0.13 72 / 0.25) ${pct}%, transparent ${pct}%)`;
-  const mask = "radial-gradient(closest-side, transparent calc(100% - 9px), black calc(100% - 8px))";
+  const fraction = total > 0 ? remaining / total : 0;
   return (
-    <div className="relative mx-auto size-[300px]">
-      <div className="absolute inset-[-14px] rounded-full bg-[radial-gradient(closest-side,transparent_78%,oklch(0.83_0.125_84/0.22)_90%,transparent_100%)]" />
-      <div className="absolute inset-0 rounded-full border border-foreground/15" />
-      <div className="absolute inset-[5px] rounded-full bg-[radial-gradient(closest-side,oklch(0.24_0.04_262),oklch(0.17_0.035_262))] shadow-[inset_0_0_40px_oklch(0_0_0/0.5)]" />
-      <div
-        className="absolute inset-0 rounded-full drop-shadow-[0_0_10px_oklch(0.83_0.125_84/0.7)] transition-[background] duration-500"
-        style={{ background: ring, maskImage: mask }}
-      />
+    <div className="relative mx-auto size-64">
+      <svg viewBox="0 0 100 100" className="absolute inset-0 size-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="ring-stroke" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="var(--gold-bright)" />
+            <stop offset="1" stopColor="var(--gold-deep)" />
+          </linearGradient>
+        </defs>
+        <circle
+          cx="50"
+          cy="50"
+          r={RING_RADIUS}
+          fill="none"
+          stroke="var(--foreground)"
+          strokeOpacity="0.1"
+          strokeWidth="3.5"
+        />
+        <circle
+          cx="50"
+          cy="50"
+          r={RING_RADIUS}
+          fill="none"
+          stroke="url(#ring-stroke)"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          strokeDasharray={RING_LENGTH}
+          strokeDashoffset={RING_LENGTH * (1 - fraction)}
+          transform="rotate(-90 50 50)"
+          className="transition-[stroke-dashoffset] duration-1000 ease-linear"
+        />
+      </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <p className="text-[26px] font-medium">Trading</p>
+        <p className="fs-21 font-medium">Trading</p>
         <p
           role="timer"
           aria-label="Time remaining"
-          className="mt-1 text-[66px] font-bold leading-none tracking-tight tabular-nums"
+          className="fs-54 mt-1.5 leading-none font-bold tracking-tight tabular-nums"
         >
           {formatClock(remaining)}
         </p>
-        <p className="mt-4 text-[25px] text-muted-foreground tabular-nums">/ {formatClock(total)}</p>
+        <p className="fs-20 mt-3 text-muted-foreground tabular-nums">/ {formatClock(total)}</p>
       </div>
     </div>
   );
 }
 
-function GoldWaves() {
-  return (
-    <svg
-      viewBox="0 0 460 150"
-      preserveAspectRatio="none"
-      className="pointer-events-none absolute inset-x-0 bottom-[-70px] h-[150px] w-full"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="wave-stroke" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="var(--gold)" stopOpacity="0" />
-          <stop offset="0.5" stopColor="var(--gold)" stopOpacity="0.9" />
-          <stop offset="1" stopColor="var(--gold)" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <path
-          key={i}
-          d={`M0 ${40 + i * 5} C 90 ${-10 + i * 8}, 150 ${80 + i * 6}, 250 ${112 - i * 4} S 400 ${40 + i * 7}, 460 ${60 + i * 5}`}
-          fill="none"
-          stroke="url(#wave-stroke)"
-          strokeWidth="1.4"
-          opacity={0.9 - i * 0.1}
-        />
-      ))}
-    </svg>
-  );
-}
-
 function Stat({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   return (
-    <div className="px-2 text-center">
-      <p className="truncate text-[16px] text-foreground/90">{label}</p>
+    <div className="px-1 text-center">
+      <p className="fs-14 whitespace-nowrap text-foreground/90">{label}</p>
       <p
         className={
           highlight
-            ? "mt-3 text-[23px] font-medium text-success tabular-nums"
-            : "mt-3 text-[23px] font-medium tabular-nums"
+            ? "fs-20 mt-2 font-medium text-success tabular-nums"
+            : "fs-20 mt-2 font-medium tabular-nums"
         }
       >
         {value}
@@ -138,21 +133,18 @@ function TradePage() {
     <PhoneScreen>
       <ScreenHeader
         title="Trade"
-        action={<History className="size-8" strokeWidth={2} aria-label="Trade history" />}
+        action={<History className="size-6.5" strokeWidth={2} aria-label="Trade history" />}
       />
-      <main className="flex flex-1 flex-col px-5 pb-10">
-        <div className="glass-panel rounded-2xl px-6 py-6">
+      <main className="flex min-h-0 flex-1 flex-col px-5 pb-8">
+        <div className="glass-panel shrink-0 rounded-2xl px-5 py-5">
           <AssetSummary price={ENTRY_QUOTE.price} change={ENTRY_QUOTE.change} />
         </div>
 
-        <div className="relative flex flex-1 items-center py-14">
-          <GoldWaves />
-          <div className="relative w-full">
-            <CountdownRing remaining={remaining} total={total} />
-          </div>
+        <div className="flex min-h-0 flex-1 items-center justify-center">
+          <CountdownRing remaining={remaining} total={total} />
         </div>
 
-        <div className="glass-panel mt-10 grid grid-cols-3 divide-x divide-border rounded-2xl py-7">
+        <div className="glass-panel grid shrink-0 grid-cols-[1fr_1fr_1.25fr] divide-x divide-border rounded-2xl py-5">
           <Stat label="Amount" value={formatMoney(TRADE.amount)} />
           <Stat label="Return Rate" value={`${Math.round(TRADE.returnRate * 100)}%`} />
           <Stat
@@ -161,7 +153,6 @@ function TradePage() {
             highlight
           />
         </div>
-        <div className="h-16" />
       </main>
     </PhoneScreen>
   );
