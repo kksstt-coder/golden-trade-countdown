@@ -1,14 +1,33 @@
 import { describe, expect, it } from "vitest";
 
-import { expectedReturn, formatClock, profit, secondsLeft } from "@/lib/trade";
+import {
+  clampAmount,
+  expectedReturn,
+  formatAmount,
+  formatClock,
+  profit,
+  rateFor,
+  secondsLeft,
+} from "@/lib/trade";
 
 describe("trade maths", () => {
-  it("returns $1.20 on a $1.00 trade at 20%", () => {
-    expect(expectedReturn(1, 0.2)).toBe(1.2);
+  it("pays Ror 15%, 20%, 25% and 30% for 60, 120, 180 and 300 seconds", () => {
+    expect([60, 120, 180, 300].map(rateFor)).toEqual([0.15, 0.2, 0.25, 0.3]);
   });
 
-  it("shows +$0.20 profit on a $1.00 trade at 20% with no fee", () => {
-    expect(profit(1, 0.2, 0)).toBe(0.2);
+  it("shows +$20000 on an $80000 trade for 180 seconds with no fee", () => {
+    expect(formatAmount(profit(80_000, rateFor(180), 0))).toBe("20000");
+  });
+
+  it("returns $1.20 on a $1.00 trade at 20%", () => {
+    expect(expectedReturn(1, 0.2)).toBe(1.2);
+    expect(formatAmount(profit(1, 0.2, 0))).toBe("0.20");
+  });
+
+  it("never trades less than 1", () => {
+    expect(clampAmount(0)).toBe(1);
+    expect(clampAmount(undefined)).toBe(1);
+    expect(clampAmount(80_000)).toBe(80_000);
   });
 
   it("counts a 120 second trade down to zero and no further", () => {

@@ -64,6 +64,12 @@
   --color-success: var(--success);
   --color-backdrop: var(--backdrop);
   --color-panel-border: var(--panel-border);
+  --color-tile: var(--tile);
+  --color-sheet-muted: var(--sheet-muted);
+  --color-sheet-handle: var(--sheet-handle);
+  --color-sheet-line: var(--sheet-line);
+  --color-gold-soft: var(--gold-soft);
+  --color-success-soft: var(--success-soft);
   --font-sans: "Roboto", ui-sans-serif, system-ui, sans-serif;
   --color-ring-offset-background: var(--background);
   --color-chart-1: var(--chart-1);
@@ -90,7 +96,7 @@
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
   --primary: oklch(0.83 0.125 84);
-  --primary-foreground: oklch(0.2 0.03 262);
+  --primary-foreground: oklch(0.16 0.03 283);
   --secondary: oklch(0.275 0.04 262);
   --secondary-foreground: oklch(0.985 0.003 250);
   --muted: oklch(0.275 0.04 262);
@@ -115,17 +121,23 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
-  --gold: oklch(0.83 0.125 84);
-  --gold-bright: oklch(0.9 0.11 90);
-  --gold-deep: oklch(0.7 0.13 72);
-  --success: oklch(0.82 0.17 158);
-  --success-deep: oklch(0.42 0.09 170);
-  --panel-top: oklch(0.285 0.045 262 / 92%);
-  --panel-bottom: oklch(0.215 0.04 262 / 92%);
+  --gold: oklch(0.84 0.115 88);
+  --gold-bright: oklch(0.88 0.11 92);
+  --gold-deep: oklch(0.78 0.115 88);
+  --gold-soft: oklch(0.78 0.1 88);
+  --success: oklch(0.79 0.15 165);
+  --success-soft: oklch(0.68 0.12 158);
   --panel-border: oklch(0.75 0.05 258 / 22%);
-  --page-top: oklch(0.27 0.045 262);
-  --page-bottom: oklch(0.2 0.04 262);
-  --backdrop: oklch(0.12 0.03 262);
+  --page: oklch(0.15 0.035 265);
+  --backdrop: oklch(0.1 0.025 265);
+  --sheet: oklch(0.165 0.06 283);
+  --sheet-top: oklch(0.24 0.06 283);
+  --tile: oklch(0.215 0.045 283);
+  --tile-selected: oklch(0.27 0.055 310);
+  --step: oklch(0.36 0.035 283);
+  --sheet-muted: oklch(0.47 0.03 283);
+  --sheet-handle: oklch(0.34 0.03 283);
+  --sheet-line: oklch(0.3 0.035 283);
 }
 
 .dark {
@@ -180,7 +192,7 @@
 }
 
 @utility phone-screen {
-  background: linear-gradient(180deg, var(--page-top), var(--page-bottom));
+  background-color: var(--page);
 }
 
 /* The phone is a size container; everything inside is sized in --u, one design
@@ -198,51 +210,46 @@
   font-size: calc(var(--u, 1px) * --value(integer));
 }
 
-@utility glass-panel {
-  background: linear-gradient(180deg, var(--panel-top), var(--panel-bottom));
-  border: 1px solid var(--panel-border);
+@utility sheet-surface {
+  background: linear-gradient(180deg, var(--sheet-top), var(--sheet) calc(var(--u) * 46));
 }
 
-@utility sheet-surface {
-  background: linear-gradient(180deg, oklch(0.29 0.045 262), oklch(0.215 0.038 262));
-  border: 1px solid var(--panel-border);
+@utility time-tile {
+  background-color: var(--tile);
+  border: calc(var(--u) * 2) solid transparent;
+  border-radius: calc(var(--u) * 12);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+@utility time-tile-selected {
+  background-color: var(--tile-selected);
+  border-color: var(--gold);
+}
+
+@utility step-button {
+  background-color: var(--step);
+  border-radius: calc(var(--u) * 4);
+  color: var(--foreground);
+  &:disabled {
+    opacity: 0.45;
+  }
 }
 
 @utility btn-gold {
-  background: linear-gradient(180deg, var(--gold-bright), var(--gold) 45%, var(--gold-deep));
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright));
+  border-radius: calc(var(--u) * 10);
   color: var(--primary-foreground);
   transition: filter 150ms ease, transform 150ms ease;
-  &:hover {
-    filter: brightness(1.06);
+  &:hover:not(:disabled) {
+    filter: brightness(1.05);
   }
-  &:active {
+  &:active:not(:disabled) {
     transform: scale(0.985);
   }
-}
-
-@utility btn-ghost-panel {
-  background: linear-gradient(180deg, oklch(0.3 0.045 262), oklch(0.23 0.04 262));
-  border: 1.5px solid oklch(0.8 0.04 258 / 45%);
-  color: var(--foreground);
-  transition: filter 150ms ease, transform 150ms ease;
-  &:hover {
-    filter: brightness(1.12);
-  }
-  &:active {
-    transform: scale(0.985);
+  &:disabled {
+    opacity: 0.5;
   }
 }
-
-@utility gold-outline {
-  background: linear-gradient(180deg, oklch(0.27 0.04 262), oklch(0.215 0.04 262));
-  border: 1.5px solid var(--gold);
-}
-
-@utility result-card {
-  background: linear-gradient(180deg, oklch(0.4 0.075 172), oklch(0.29 0.055 188));
-  border: 1.5px solid oklch(0.8 0.15 160 / 75%);
-}
-
 
 @keyframes sheet-up {
   from {

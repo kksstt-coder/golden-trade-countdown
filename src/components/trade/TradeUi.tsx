@@ -1,8 +1,6 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { TRADE } from "@/lib/trade";
+import { ASSET } from "@/lib/trade";
 
 export function PhoneScreen({ children }: { children: ReactNode }) {
   return (
@@ -14,53 +12,87 @@ export function PhoneScreen({ children }: { children: ReactNode }) {
   );
 }
 
-export function ScreenHeader({ title, action }: { title: string; action?: ReactNode }) {
-  return (
-    <header className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center px-5 pt-10 pb-5">
-      <Link
-        to="/"
-        aria-label="Back"
-        className="flex size-9 items-center justify-start text-foreground transition-opacity hover:opacity-70"
-      >
-        <ArrowLeft className="size-6.5" strokeWidth={2.25} />
-      </Link>
-      <h1 className="fs-23 truncate text-center font-bold tracking-tight">{title}</h1>
-      <div className="flex size-9 items-center justify-end">{action}</div>
-    </header>
-  );
-}
-
 export function TetherGoldIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="xaut-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--gold-bright)" />
-          <stop offset="1" stopColor="var(--gold-deep)" />
-        </linearGradient>
-      </defs>
-      <path d="M18 10h28l14 16-28 30L4 26z" fill="url(#xaut-fill)" />
+      <path d="M17 9h30l15 17-30 31L2 26z" fill="var(--gold)" />
       <path
-        d="M22 19h20v6h-7v4.2c6 .4 10 1.6 10 3.1s-4 2.7-10 3.1V46h-6V35.4c-6-.4-10-1.6-10-3.1s4-2.7 10-3.1V25h-7z"
+        d="M21 19h22v6h-8v4.2c6.2.4 10.5 1.6 10.5 3.1s-4.3 2.7-10.5 3.1V47h-6V35.4c-6.2-.4-10.5-1.6-10.5-3.1s4.3-2.7 10.5-3.1V25h-8z"
         fill="var(--primary-foreground)"
       />
     </svg>
   );
 }
 
-export function AssetSummary({ price, change }: { price: string; change: string }) {
+const CANDLES = [
+  [38, 20, true],
+  [30, 26, false],
+  [44, 30, true],
+  [52, 22, true],
+  [40, 34, false],
+  [58, 28, true],
+  [50, 40, false],
+  [66, 30, true],
+  [74, 36, true],
+  [62, 44, false],
+  [80, 34, true],
+  [88, 40, true],
+] as const;
+
+/** The market page that sits, blurred, behind every window. */
+function MarketBackdrop() {
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5">
-      <TetherGoldIcon className="size-12 shrink-0" />
+    <div className="flex flex-1 flex-col px-6 pt-8">
+      <div className="flex items-center gap-2.5">
+        <TetherGoldIcon className="size-9" />
+        <span className="fs-22 font-bold text-gold">Gold Trade</span>
+      </div>
+      <p className="fs-20 mt-8 font-medium">Trade</p>
+      <div className="mt-5 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <TetherGoldIcon className="size-10" />
+          <div>
+            <p className="fs-17 font-medium">XAUUSD</p>
+            <p className="fs-12 text-muted-foreground">Gold / US Dollar</p>
+          </div>
+        </div>
+        <div className="text-right">
+          <p className="fs-20 font-medium tabular-nums">2,756.50</p>
+          <p className="fs-12 text-success">+0.07%</p>
+        </div>
+      </div>
+      <div className="mt-6 flex gap-3">
+        <span className="h-9 w-16 rounded-full border border-gold" />
+        <span className="h-9 w-10 rounded-full bg-tile" />
+        <span className="h-9 w-10 rounded-full bg-tile" />
+        <span className="h-9 w-10 rounded-full bg-tile" />
+      </div>
+      <div className="mt-8 flex h-36 items-end gap-2.5">
+        {CANDLES.map(([height, offset, up]) => (
+          <div
+            key={`${height}-${offset}`}
+            className={up ? "flex-1 rounded-sm bg-success" : "flex-1 rounded-sm bg-destructive"}
+            style={{ height: `${height}%`, marginBottom: `${offset / 4}%` }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AssetSummary({ price, change }: { price: string; change: string }) {
+  return (
+    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4.5">
+      <TetherGoldIcon className="size-11.5 shrink-0" />
       <div className="min-w-0">
-        <p className="fs-18 truncate leading-tight font-medium">{TRADE.name}</p>
-        <p className="fs-14 mt-1 truncate text-muted-foreground">{TRADE.symbol}</p>
+        <p className="fs-17 truncate leading-tight">{ASSET.name}</p>
+        <p className="fs-13 mt-1.5 truncate leading-tight text-sheet-muted">{ASSET.symbol}</p>
       </div>
       <div className="text-right">
-        <p className="fs-18 leading-tight font-medium tabular-nums">{price}</p>
-        <p className="fs-14 mt-1 flex items-center justify-end gap-1.5 font-medium text-success">
-          <svg viewBox="0 0 12 10" className="size-3" aria-hidden="true">
-            <path d="M6 0l6 10H0z" fill="currentColor" />
+        <p className="fs-17 leading-tight tabular-nums">{price}</p>
+        <p className="fs-13 mt-1.5 flex items-center justify-end gap-1.5 leading-tight text-success-soft">
+          <svg viewBox="0 0 12 9" className="h-2 w-2.5" aria-hidden="true">
+            <path d="M6 1.2 11 8H1z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
           </svg>
           {change}
         </p>
@@ -69,20 +101,47 @@ export function AssetSummary({ price, change }: { price: string; change: string 
   );
 }
 
-export function DetailRow({
-  icon,
-  label,
-  value,
+/** A window rising from the bottom of the screen over the blurred market page. */
+export function SheetScreen({
+  title,
+  price,
+  change,
+  children,
 }: {
-  icon: ReactNode;
-  label: string;
-  value: string;
+  title: string;
+  price: string;
+  change: string;
+  children: ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-border py-3">
-      <span className="flex w-6 justify-center text-foreground [&_svg]:size-5.5">{icon}</span>
-      <span className="fs-15 truncate text-foreground/90">{label}</span>
-      <span className="fs-16 font-medium tabular-nums">{value}</span>
-    </div>
+    <PhoneScreen>
+      <div inert aria-hidden="true" className="flex flex-1 flex-col opacity-40 blur-[calc(var(--u)*7)]">
+        <MarketBackdrop />
+      </div>
+      <main className="sheet-surface animate-sheet-up absolute inset-x-0 bottom-0 rounded-t-[calc(var(--u)*30)] px-6 pt-5.5 pb-5.5">
+        <div className="mx-auto h-1 w-26 rounded-full bg-sheet-handle" />
+        <h1 className="sr-only">{title}</h1>
+        <div className="mt-4">
+          <AssetSummary price={price} change={change} />
+        </div>
+        <div className="mt-3 h-px bg-sheet-line" />
+        <p className="fs-17 mt-3.5 leading-[1.3]">Time</p>
+        {children}
+      </main>
+    </PhoneScreen>
+  );
+}
+
+/** The six trade figures shown while a trade runs and on its result. */
+export function TradeFigures({ figures }: { figures: ReadonlyArray<{ label: string; value: string }> }) {
+  return (
+    <dl className="mt-4 grid h-31 grid-cols-3 content-center gap-y-4.5 rounded-[calc(var(--u)*12)] bg-tile px-2">
+      {figures.map((figure) => (
+        <div key={figure.label} className="min-w-0 text-center">
+          <dt className="fs-10 truncate leading-tight text-sheet-muted">{figure.label}</dt>
+          <dd className="fs-15 mt-1.5 truncate leading-tight font-semibold tabular-nums">{figure.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
