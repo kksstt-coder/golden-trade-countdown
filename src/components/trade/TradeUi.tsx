@@ -101,25 +101,80 @@ function AssetSummary({ price, change }: { price: string; change: string }) {
   );
 }
 
-/** A window rising from the bottom of the screen over the blurred market page. */
+/**
+ * A window rising from the bottom of the screen over the blurred market page.
+ * With onClose it can be shut by its handle or a tap outside it; when shut, the
+ * market page shows a Trade button that calls onOpen.
+ */
 export function SheetScreen({
   title,
   price,
   change,
+  open = true,
+  onClose,
+  onOpen,
   children,
 }: {
   title: string;
   price: string;
   change: string;
+  open?: boolean;
+  onClose?: () => void;
+  onOpen?: () => void;
   children: ReactNode;
 }) {
   return (
     <PhoneScreen>
-      <div inert aria-hidden="true" className="flex flex-1 flex-col opacity-40 blur-[calc(var(--u)*7)]">
+      <div
+        inert={open}
+        aria-hidden={open}
+        className={
+          open
+            ? "flex flex-1 flex-col opacity-40 blur-[calc(var(--u)*7)] transition-[filter,opacity] duration-300"
+            : "flex flex-1 flex-col transition-[filter,opacity] duration-300"
+        }
+      >
         <MarketBackdrop />
       </div>
-      <main className="sheet-surface animate-sheet-up absolute inset-x-0 bottom-0 rounded-t-[calc(var(--u)*30)] px-6 pt-5.5 pb-5.5">
-        <div className="mx-auto h-1 w-26 rounded-full bg-sheet-handle" />
+      {!open && onOpen ? (
+        <button
+          type="button"
+          onClick={onOpen}
+          className="btn-gold fs-15 absolute inset-x-6 bottom-5.5 h-14 font-bold"
+        >
+          Trade
+        </button>
+      ) : null}
+      {open && onClose ? (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          onClick={onClose}
+          className="absolute inset-0 cursor-default"
+        />
+      ) : null}
+      <main
+        inert={!open}
+        aria-hidden={!open}
+        className={
+          open
+            ? "sheet-surface animate-sheet-up absolute inset-x-0 bottom-0 rounded-t-[calc(var(--u)*30)] px-6 pt-5.5 pb-5.5"
+            : "sheet-surface absolute inset-x-0 bottom-0 translate-y-[105%] rounded-t-[calc(var(--u)*30)] px-6 pt-5.5 pb-5.5 transition-transform duration-300"
+        }
+      >
+        {onClose ? (
+          <button
+            type="button"
+            aria-label="Close window"
+            onClick={onClose}
+            className="mx-auto -my-3 block py-3"
+          >
+            <span className="block h-1 w-26 rounded-full bg-sheet-handle" />
+          </button>
+        ) : (
+          <div className="mx-auto h-1 w-26 rounded-full bg-sheet-handle" />
+        )}
         <h1 className="sr-only">{title}</h1>
         <div className="mt-4">
           <AssetSummary price={price} change={change} />

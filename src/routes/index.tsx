@@ -15,6 +15,8 @@ import {
 } from "@/lib/trade";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): { window?: "closed" } =>
+    search["window"] === "closed" ? { window: "closed" } : {},
   head: () => ({
     meta: [
       { title: "Trade Tether Gold — choose time and amount | Gold Trade" },
@@ -36,6 +38,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const navigate = useNavigate();
+  const open = Route.useSearch().window !== "closed";
   const [duration, setDuration] = useState<number>(DEFAULT_DURATION);
   const [amountText, setAmountText] = useState(String(MIN_AMOUNT));
   const amount = clampAmount(amountText === "" ? undefined : Number(amountText));
@@ -45,7 +48,14 @@ function Index() {
   };
 
   return (
-    <SheetScreen title="Trade" price={TRADE_QUOTE.price} change={TRADE_QUOTE.change}>
+    <SheetScreen
+      title="Trade"
+      price={TRADE_QUOTE.price}
+      change={TRADE_QUOTE.change}
+      open={open}
+      onClose={() => void navigate({ to: "/", search: { window: "closed" } })}
+      onOpen={() => void navigate({ to: "/", search: {} })}
+    >
       <div role="radiogroup" aria-label="Time" className="mt-3 grid grid-cols-5 gap-2">
         {DURATION_OPTIONS.map((option) => {
           const selected = option.seconds === duration;

@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { SheetScreen, TradeFigures } from "@/components/trade/TradeUi";
 import {
@@ -37,11 +37,17 @@ export const Route = createFileRoute("/result")({
 
 function ResultPage() {
   const search = Route.useSearch();
+  const navigate = useNavigate();
   const amount = clampAmount(search.amount);
   const gain = formatAmount(profit(amount, rateFor(normalizeDuration(search.duration)), FEE));
 
   return (
-    <SheetScreen title="Trade result" price={RESULT_QUOTE.price} change={RESULT_QUOTE.change}>
+    <SheetScreen
+      title="Trade result"
+      price={RESULT_QUOTE.price}
+      change={RESULT_QUOTE.change}
+      onClose={() => void navigate({ to: "/", search: { window: "closed" } })}
+    >
       <div className="mt-5 flex h-18 items-center justify-center rounded-[calc(var(--u)*12)] bg-tile">
         <p aria-label="Profit" className="fs-19 font-bold text-success tabular-nums">
           +${gain}
@@ -59,7 +65,10 @@ function ResultPage() {
         ]}
       />
 
-      <Link to="/" className="btn-gold fs-15 mt-4.5 flex h-13 w-full items-center justify-center font-bold">
+      <Link
+        to="/"
+        search={{ window: "closed" }}
+        className="btn-gold fs-15 mt-4.5 flex h-13 w-full items-center justify-center font-bold">
         Continue
       </Link>
     </SheetScreen>
