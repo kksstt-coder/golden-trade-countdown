@@ -11,8 +11,8 @@ import {
 } from "@/lib/trade";
 
 describe("trade maths", () => {
-  it("pays Ror 15%, 20%, 25% and 30% for 60, 120, 180 and 300 seconds", () => {
-    expect([60, 120, 180, 300].map(rateFor)).toEqual([0.15, 0.2, 0.25, 0.3]);
+  it("pays Ror 15%, 20%, 25%, 30% and 40% for 60, 120, 180, 300 and 600 seconds", () => {
+    expect([60, 120, 180, 300, 600].map(rateFor)).toEqual([0.15, 0.2, 0.25, 0.3, 0.4]);
   });
 
   it("shows +$20000 on an $80000 trade for 180 seconds with no fee", () => {

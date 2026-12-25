@@ -20,12 +20,12 @@ export const Route = createFileRoute("/")({
       { title: "Trade Tether Gold — choose time and amount | Gold Trade" },
       {
         name: "description",
-        content: "Pick a trade time from 60 to 300 seconds, set your amount and start a Tether Gold trade.",
+        content: "Pick a trade time from 60 to 600 seconds, set your amount and start a Tether Gold trade.",
       },
       { property: "og:title", content: "Trade Tether Gold — choose time and amount | Gold Trade" },
       {
         property: "og:description",
-        content: "Pick a trade time from 60 to 300 seconds, set your amount and start a Tether Gold trade.",
+        content: "Pick a trade time from 60 to 600 seconds, set your amount and start a Tether Gold trade.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -46,7 +46,7 @@ function Index() {
 
   return (
     <SheetScreen title="Trade" price={TRADE_QUOTE.price} change={TRADE_QUOTE.change}>
-      <div role="radiogroup" aria-label="Time" className="mt-3 grid grid-cols-4 gap-3.5">
+      <div role="radiogroup" aria-label="Time" className="mt-3 grid grid-cols-5 gap-2">
         {DURATION_OPTIONS.map((option) => {
           const selected = option.seconds === duration;
           return (

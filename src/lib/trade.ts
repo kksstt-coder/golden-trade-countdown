@@ -6,6 +6,7 @@ export const DURATION_OPTIONS = [
   { seconds: 120, rate: 0.2 },
   { seconds: 180, rate: 0.25 },
   { seconds: 300, rate: 0.3 },
+  { seconds: 600, rate: 0.4 },
 ] as const;
 
 export const DEFAULT_DURATION = 120;
