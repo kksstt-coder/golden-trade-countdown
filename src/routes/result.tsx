@@ -1,4 +1,5 @@
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
 import { SheetScreen, TradeFigures } from "@/components/trade/TradeUi";
 import {
@@ -38,6 +39,17 @@ export const Route = createFileRoute("/result")({
 function ResultPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
+  const [closing, setClosing] = useState(false);
+
+  // Let the window slide back down before the page behind it takes over.
+  useEffect(() => {
+    if (!closing) return;
+    const id = window.setTimeout(() => {
+      void navigate({ to: "/", search: { window: "closed" } });
+    }, 300);
+    return () => window.clearTimeout(id);
+  }, [closing, navigate]);
+
   const amount = clampAmount(search.amount);
   const gain = formatAmount(profit(amount, rateFor(normalizeDuration(search.duration)), FEE));
 
@@ -46,7 +58,8 @@ function ResultPage() {
       title="Trade result"
       price={RESULT_QUOTE.price}
       change={RESULT_QUOTE.change}
-      onClose={() => void navigate({ to: "/", search: { window: "closed" } })}
+      open={!closing}
+      onClose={() => setClosing(true)}
     >
       <div className="mt-5 flex h-18 items-center justify-center rounded-[calc(var(--u)*12)] bg-tile">
         <p aria-label="Profit" className="fs-19 font-bold text-success tabular-nums">
@@ -65,12 +78,13 @@ function ResultPage() {
         ]}
       />
 
-      <Link
-        to="/"
-        search={{ window: "closed" }}
-        className="btn-gold fs-15 mt-4.5 flex h-13 w-full items-center justify-center font-bold">
+      <button
+        type="button"
+        onClick={() => setClosing(true)}
+        className="btn-gold fs-15 mt-4.5 h-13 w-full font-bold"
+      >
         Continue
-      </Link>
+      </button>
     </SheetScreen>
   );
 }
